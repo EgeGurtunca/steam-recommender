@@ -10,6 +10,8 @@ def test_parse_profile_links():
     assert steam.parse_profile("76561198000000001") == ("id", "76561198000000001")
     with pytest.raises(ValueError):
         steam.parse_profile("https://example.com/user/1")
+    with pytest.raises(ValueError):  # a /profiles/ id is 17 digits; anything else would go into the API URL as is
+        steam.parse_profile("https://steamcommunity.com/profiles/123&count=1")
 
 
 def test_library_from_a_vanity_link():

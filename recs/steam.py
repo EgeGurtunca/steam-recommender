@@ -33,7 +33,8 @@ def parse_profile(link: str) -> tuple[str, str]:
     if re.fullmatch(r"\d{17}", link):
         return "id", link
     m = re.search(r"steamcommunity\.com/(id|profiles)/([^/?#]+)", link)
-    if not m:
+    # a /profiles/ id goes into the API URL as is, so it has to be the 17-digit steamid64
+    if not m or (m.group(1) == "profiles" and not re.fullmatch(r"\d{17}", m.group(2))):
         raise ValueError(f"not a Steam profile link: {link}")
     return ("vanity" if m.group(1) == "id" else "id"), m.group(2)
 
