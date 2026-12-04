@@ -45,11 +45,12 @@ class SteamUnavailable(Exception):
 
 def api_key() -> str:
     for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines() if (ROOT / ".env").exists() else []:
-        if line.startswith("STEAM_API_KEY="):
+        # an empty STEAM_API_KEY= (.env.example copied as is) is no key: Steam's 403 would read as a bad link
+        if line.startswith("STEAM_API_KEY=") and line.split("=", 1)[1].strip():
             return line.split("=", 1)[1].strip()
-    if "STEAM_API_KEY" not in os.environ:
+    if not os.environ.get("STEAM_API_KEY", "").strip():
         raise ValueError("no Steam API key: put STEAM_API_KEY=... in .env (or type demo for a made-up library)")
-    return os.environ["STEAM_API_KEY"]
+    return os.environ["STEAM_API_KEY"].strip()
 
 
 def http_json(url: str) -> dict:

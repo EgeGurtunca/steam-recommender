@@ -60,3 +60,11 @@ def test_a_missing_key_says_what_to_do(monkeypatch, tmp_path):
     monkeypatch.delenv("STEAM_API_KEY", raising=False)
     with pytest.raises(ValueError, match="STEAM_API_KEY"):
         steam.api_key()
+
+
+def test_an_empty_key_in_env_counts_as_missing(monkeypatch, tmp_path):
+    (tmp_path / ".env").write_text("STEAM_API_KEY=\n", encoding="utf-8")  # .env.example copied without a key
+    monkeypatch.setattr(steam, "ROOT", tmp_path)
+    monkeypatch.delenv("STEAM_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="STEAM_API_KEY"):
+        steam.api_key()
