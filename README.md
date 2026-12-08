@@ -73,7 +73,9 @@ they read a library in order, which only that split can judge.
 5. **gemma4 reranker** ([recs/rerank.py](recs/rerank.py)): candidates from ALS (and tags), reordered by
    `gemma4:12b` running locally, with one sentence per pick on why. The answer goes through Ollama's structured
    outputs with a JSON schema whose only allowed ids are the candidates, so it **cannot** recommend a game that
-   doesn't exist or isn't in the list.
+   doesn't exist or isn't in the list. Another Ollama model or address can be set with the environment
+   variables `RERANK_MODEL` and `OLLAMA_URL` (defaults `gemma4:12b` and `http://127.0.0.1:11434`); they are read
+   from the environment, not from `.env`.
 6. **Transitions** ([recs/sequence.py](recs/sequence.py)): over likes in date order, how often each game was
    followed by each other one; a user's latest games say most. It nudges EASE's candidates.
 7. **SASRec** ([eval/sasrec.py](eval/sasrec.py), [recs/sasrec_np.py](recs/sasrec_np.py)): a two-layer causal
