@@ -68,3 +68,10 @@ def test_an_empty_key_in_env_counts_as_missing(monkeypatch, tmp_path):
     monkeypatch.delenv("STEAM_API_KEY", raising=False)
     with pytest.raises(ValueError, match="STEAM_API_KEY"):
         steam.api_key()
+
+
+def test_a_key_in_env_saved_with_a_bom_is_read(monkeypatch, tmp_path):
+    (tmp_path / ".env").write_text("STEAM_API_KEY=abc\n", encoding="utf-8-sig")  # Notepad / PowerShell Out-File
+    monkeypatch.setattr(steam, "ROOT", tmp_path)
+    monkeypatch.delenv("STEAM_API_KEY", raising=False)
+    assert steam.api_key() == "abc"

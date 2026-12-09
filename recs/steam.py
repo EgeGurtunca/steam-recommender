@@ -44,7 +44,8 @@ class SteamUnavailable(Exception):
 
 
 def api_key() -> str:
-    for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines() if (ROOT / ".env").exists() else []:
+    for line in (ROOT / ".env").read_text(encoding="utf-8-sig").splitlines() if (ROOT / ".env").exists() else []:
+        # utf-8-sig: Notepad and PowerShell save .env with a BOM, which would hide the first line from startswith
         # an empty STEAM_API_KEY= (.env.example copied as is) is no key: Steam's 403 would read as a bad link
         if line.startswith("STEAM_API_KEY=") and line.split("=", 1)[1].strip():
             return line.split("=", 1)[1].strip()
