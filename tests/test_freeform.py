@@ -9,6 +9,12 @@ def test_normalize_handles_marks_and_case():
     assert normalize("Prince of Persia: Warrior Within™") == normalize("prince of persia  warrior within")
 
 
+def test_accents_and_other_scripts_survive_normalizing():
+    assert normalize("Ragnarök") == normalize("Ragnarok") == "ragnarok"
+    cat = Catalog({1: "隐世神剑传", 2: "Симулятор"}, {}, {})  # both became "" before and could never match
+    assert match(["隐世神剑传", "Симулятор", "魔物讨伐团"], cat) == [1, 2, None]
+
+
 def test_match_returns_none_for_unknown():
     assert match(["Deep Rock Galactic", "Totally Real Game 9"], CAT) == [548430, None]
 

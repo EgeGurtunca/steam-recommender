@@ -12,8 +12,9 @@ from recs.rerank import OWNED_SHOWN, describe
 
 def normalize(title: str) -> str:
     title = re.sub(r"[™®©]", "", title)  # first: NFKC would turn ™ into the letters "TM"
-    title = unicodedata.normalize("NFKC", title).casefold()
-    return re.sub(r"[^0-9a-z]+", " ", title).strip()
+    # NFKD splits ö into o + a mark, which goes; \W keeps letters of every script (some titles are only Chinese)
+    title = "".join(c for c in unicodedata.normalize("NFKD", title.casefold()) if not unicodedata.combining(c))
+    return re.sub(r"[\W_]+", " ", title).strip()
 
 
 def match(titles: list[str], catalog: Catalog) -> list[int | None]:
