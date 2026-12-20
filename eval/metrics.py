@@ -13,7 +13,7 @@ def recall_at_k(recs: list[int], hidden: list[int], k: int = 10) -> float:
 
 def ndcg_at_k(recs: list[int], hidden: list[int], k: int = 10) -> float:
     hits = set(hidden)
-    dcg = sum(1 / math.log2(i + 2) for i, app in enumerate(recs[:k]) if app in hits)
+    dcg = sum(1 / math.log2(i + 2) for i, app in enumerate(recs[:k]) if app in hits and app not in recs[:i])
     ideal = sum(1 / math.log2(i + 2) for i in range(min(k, len(hidden))))
     return dcg / ideal
 

@@ -40,3 +40,9 @@ def test_diversify_trades_rank_for_variety_and_diversity_measures_it():
     assert metrics.diversify([1, 2, 3, 4], tags, lam=1.0, k=3) == [1, 2, 3]  # lam 1: the ranking as it was
     assert metrics.diversify([1, 2, 3, 4], tags, lam=0.5, k=2) == [1, 3]  # a second Souls game loses to a puzzle
     assert metrics.tag_diversity([[1, 2]], tags) == 0.0 and metrics.tag_diversity([[1, 3]], tags) == 1.0
+
+
+def test_ndcg_counts_a_repeated_hit_once():
+    # a list that repeats a hidden game must not score above a perfect list
+    assert metrics.ndcg_at_k([1, 1, 2], [1, 2, 3], k=3) <= 1.0
+    assert metrics.ndcg_at_k([1, 1], [1, 2], k=2) == metrics.ndcg_at_k([1, 9], [1, 2], k=2)
