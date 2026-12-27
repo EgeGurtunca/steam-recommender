@@ -1,4 +1,12 @@
-from recs import web
+import json
+import threading
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+import pytest
+
+from recs import llm, web
 from recs.data import Catalog
 from recs.steam import SteamLibrary
 
@@ -129,3 +137,20 @@ def test_play_together_picks_multiplayer_games_neither_will_hate():
     t = web.together(a, b, store, Ranks(), Catalog({}, {}, {}))
     assert [g["app_id"] for g in t["both_own"]] == [13]
     assert [(g["app_id"], g["owned_by"]) for g in t["new"]] == [(10, "friend")]  # 11 is solo, 12 B would not like
+
+
+def test_without_ollama_the_page_gets_a_message_not_a_dropped_connection(monkeypatch):
+    def not_installed(*args, **kwargs):
+        raise FileNotFoundError("ollama")
+    monkeypatch.setattr(llm, "_up", lambda: False)
+    monkeypatch.setattr(llm.subprocess, "Popen", not_installed)
+    monkeypatch.setattr(web.Handler, "state", {"store": STORE, "ranker": FakeRanker(), "catalog": Catalog({}, {}, {})})
+    server = ThreadingHTTPServer(("127.0.0.1", 0), web.Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with pytest.raises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/api/reasons?link=demo", timeout=10)
+        assert e.value.code == 502 and "ollama.com" in json.load(e.value)["error"]
+    finally:
+        server.shutdown()
+        server.server_close()

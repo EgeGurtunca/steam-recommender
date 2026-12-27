@@ -34,8 +34,11 @@ def ollama():
     """Start `ollama serve` only if it is down, and stop it only if we started it."""
     proc = None
     if not _up():
-        proc = subprocess.Popen(["ollama", "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        try:
+            proc = subprocess.Popen(["ollama", "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except FileNotFoundError:
+            raise RuntimeError(f"Ollama is not installed: get it from ollama.com, then ollama pull {MODEL}") from None
         for _ in range(30):
             if _up():
                 break

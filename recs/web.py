@@ -168,7 +168,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, json.dumps(body).encode(), "application/json")
         except (ValueError, steam.PrivateLibrary) as e:
             return self.send(400, json.dumps({"error": str(e)}).encode(), "application/json")
-        except steam.SteamUnavailable as e:
+        except (steam.SteamUnavailable, RuntimeError) as e:  # RuntimeError: Ollama is missing or did not start
             return self.send(502, json.dumps({"error": str(e)}).encode(), "application/json")
 
     def log_message(self, *args):  # quiet: one line per request is noise here
